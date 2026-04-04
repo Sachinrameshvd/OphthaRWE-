@@ -1,0 +1,38 @@
+# ===================================================
+# OphthaRWE Backend Dockerfile
+# Multi-stage build for FastAPI + ML services
+# ===================================================
+FROM python:3.11-slim AS base
+
+# System deps for ML libraries
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc g++ libffi-dev libssl-dev \
+    libgl1-mesa-glx libglib2.0-0 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install Python deps (cached layer)
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir uvicorn[standard] python-multipart aiofiles
+
+# Copy application code
+COPY backend/ ./backend/
+COPY models/ ./models/
+COPY app.py .
+
+# Create models directory if empty
+RUN mkdir -p models
+
+# Expose port
+EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+    CMD curl -f http://localhost:8000/model/status || exit 1
+
+# Run with uvicorn
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]

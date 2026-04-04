@@ -1,0 +1,70 @@
+# ===================================================
+# IRIS-RWE Docker Compose
+# Services: backend (FastAPI), frontend (nginx), redis
+# ===================================================
+version: "3.9"
+
+services:
+  # ── Backend: FastAPI + ML Engine ──────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ophtharwe-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MODEL_DIR=/app/models
+      - DATABASE_URL=sqlite:///./iris_rwe.db
+    volumes:
+      - ./models:/app/models          # Persist ML models
+      - ./iris_rwe.db:/app/iris_rwe.db  # Persist SQLite DB
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/model/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - iris-network
+
+  # ── Frontend: React + Vite (nginx) ───────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: ophtharwe-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - iris-network
+
+  # ── Redis: Async task queue (for Celery) ─────────
+  redis:
+    image: redis:7-alpine
+    container_name: iris-rwe-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - iris-network
+
+networks:
+  iris-network:
+    driver: bridge
+
+volumes:
+  redis-data:
+    driver: local

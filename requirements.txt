@@ -1,0 +1,29 @@
+flask
+flask-cors
+passlib
+pyjwt
+cryptography
+pandas
+scikit-learn
+numpy
+# === OphthaRWE v2.0 — Multimodal AI Engine ===
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+python-multipart
+aiofiles
+# ML / Vision
+torch
+torchvision
+transformers
+onnxruntime
+Pillow
+# Explainability
+shap
+matplotlib
+# Async task queue (Phase 5)
+celery
+redis
+# PDF Generation (Phase 11)
+reportlab
