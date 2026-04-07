@@ -182,14 +182,56 @@ def create_bcva(patient_id: int, reading: BCVACreate, db: Session = Depends(get_
 # ==================== ML MODEL & PREDICTION ====================
 
 model = LinearRegression()
-X_train = np.array([[3], [5], [7], [9], [12], [15]])
-y_train = np.array([8, 12, 16, 20, 25, 28])
-model.fit(X_train, y_train)
+
+def train_model():
+    """
+    🧠 Dynamically trains the vision prediction model using data from the database.
+    Calculates the relationship between injection burden and BCVA changes.
+    """
+    global model
+    db = SessionLocal()
+    try:
+        patients = db.query(PatientDB).all()
+        X = [] # Injections
+        y = [] # Vision Gain
+        
+        for p in patients:
+            # Get latest and baseline BCVA
+            bcvas = db.query(BCVADB).filter(BCVADB.patient_id == p.patient_id).order_by(BCVADB.visit_date).all()
+            if len(bcvas) < 2:
+                continue
+            
+            vision_gain = bcvas[-1].bcva_value - bcvas[0].bcva_value
+            
+            # Get injection count
+            inj_count = db.query(InjectionDB).filter(InjectionDB.patient_id == p.patient_id).count()
+            
+            X.append([float(inj_count)])
+            y.append(float(vision_gain))
+            
+        if len(X) >= 2:
+            model.fit(np.array(X), np.array(y))
+            logger.info(f"✨ AI Engine: Model trained on {len(X)} active patient files.")
+        else:
+            # Fallback for empty DB
+            X_train = np.array([[3], [5], [7], [9], [12], [15]])
+            y_train = np.array([1, 4, 8, 12, 15, 18])
+            model.fit(X_train, y_train)
+            logger.info("⚠️ AI Engine: Using fallback training data.")
+    except Exception as e:
+        logger.error(f"Failed to train model: {e}")
+    finally:
+        db.close()
+
+# Initial training
+train_model()
 
 @app.post("/predict/{patient_id}")
 def predict_vision_gain(patient_id: int, db: Session = Depends(get_db)):
-    dummy_injection_counts = {1: 8, 2: 6, 3: 10, 4: 5, 5: 12}
-    injection_count = dummy_injection_counts.get(patient_id, 8)
+    # Get current injection count for this patient
+    injection_count = db.query(InjectionDB).filter(InjectionDB.patient_id == patient_id).count()
+    if injection_count == 0:
+        injection_count = 8 # Fallback for new patients
 
     predicted_gain = float(model.predict([[injection_count]])[0])
     confidence = round(0.75 + (injection_count / 20), 2)
@@ -197,7 +239,7 @@ def predict_vision_gain(patient_id: int, db: Session = Depends(get_db)):
 
     recommendation = (
         "Continue Treat & Extend protocol"
-        if predicted_gain >= 15
+        if predicted_gain >= 10
         else "Consider treatment intensification or switch"
     )
 
@@ -207,7 +249,7 @@ def predict_vision_gain(patient_id: int, db: Session = Depends(get_db)):
         "predicted_letter_gain_12m": round(predicted_gain, 1),
         "confidence": confidence,
         "recommendation": recommendation,
-        "model_note": "Linear regression on real-world injection burden vs outcome"
+        "model_note": "Model trained dynamically on current population fleet"
     }
 
 
@@ -784,6 +826,7 @@ def get_patient_report(patient_id: int, db: Session = Depends(get_db)):
         }
     )
     
+    filename = f"Patient_Report_{patient_id}.pdf"
     return StreamingResponse(
         pdf_buffer, 
         media_type="application/pdf",

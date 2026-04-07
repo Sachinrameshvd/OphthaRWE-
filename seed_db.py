@@ -3,14 +3,14 @@ import random
 from datetime import datetime, timedelta
 import json
 
-DB_PATH = '/Users/SAC project/OphthaRWE/ophtha_rwe.db'
+DB_PATH = 'ophtha_rwe.db'
 
 def seed_db():
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     
     # Initialize schema
-    with open('/Users/SAC project/OphthaRWE/db/schema.sql', 'r') as f:
+    with open('db/schema.sql', 'r') as f:
         schema_sql = f.read()
     cursor.executescript(schema_sql)
 
