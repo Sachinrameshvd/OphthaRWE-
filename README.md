@@ -12,23 +12,23 @@
 ## 🖥️ System Preview (User Interface)
 
 ### 🧠 1. Secure Access Tier (OphthaPRO)
-![Secure Login](docs/screenshot/login.png)
+![Secure Login](docs/screenshots/login.png)
 *A high-security, glassmorphism-designed gateway that authenticates medical practitioners and initializes the encrypted link to the patient database.*
 
 ### 📊 2. AI Clinical Workstation (Fleet Dashboard)
-![Fleet Dashboard](docs/screenshot/dashboard.png)
+![Fleet Dashboard](docs/screenshots/dashboard.png)
 *The centralized command center showing active patient cohorts, real-time BCVA trends, and automated high-risk identification.*
 
 ### 🧬 3. Neural Engine Active (Progression Synthesis)
-![Progression Analysis](docs/screenshot/analysis_empty.png)
+![Progression Analysis](docs/screenshots/analysis_empty.png)
 *This module initiates high-fidelity retinal synthesis, predicting how a patient's visual acuity and retinal architecture will morph over a 24-month horizon.*
 
 ### 🤖 4. Medical LLM Copilot (Neural Link)
-![Medical LLM Copilot](docs/screenshot/copilot.png)
+![Medical LLM Copilot](docs/screenshots/copilot.png)
 *An integrated reasoning engine that interprets clinical files and AI biomarkers to assist doctors in real-time complex decision-making.*
 
 ### 🔬 5. Deep Inference Transparency (XAI)
-![SHAP Explainability](docs/screenshot/analysis_active.png)
+![SHAP Explainability](docs/screenshots/analysis_active.png)
 *In-depth Explainable AI (SHAP) that breaks down exactly how factors like 'Latest BCVA' and 'Diagnosis Severity' contribute to a 'CRITICAL' risk score.*
 
 ---
