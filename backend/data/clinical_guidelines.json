@@ -1,0 +1,37 @@
+[
+  {
+    "id": "aao-namd-01",
+    "title": "AAO Preferred Practice Pattern: Neovascular AMD Dosing Protocols",
+    "category": "Anti-VEGF Dosing",
+    "content": "For treatment-naive patients with neovascular age-related macular degeneration (nAMD), standard anti-VEGF therapy initiates with monthly loading doses (Eylea/Aflibercept 2mg or Vabysmo/Faricimab 6mg) for 3 to 4 months. Subsequent dosing follows a Treat-and-Extend (T&E) protocol, increasing treatment intervals by 2-week increments up to 16 weeks if subretinal and intraretinal fluid are completely resolved.",
+    "citation": "American Academy of Ophthalmology (AAO) Retinal Panel, 2024"
+  },
+  {
+    "id": "tachyphylaxis-switch-02",
+    "title": "Clinical Management of Anti-VEGF Tachyphylaxis and Non-Response",
+    "category": "Tachyphylaxis & Drug Switching",
+    "content": "When persistent subretinal fluid or recalcitrant intraretinal cysts are observed despite 6+ consecutive monthly anti-VEGF injections, anti-VEGF tachyphylaxis (neutralizing antibody formation or receptor upregulation) should be suspected. Switching mechanism of action from single VEGF-A inhibition (e.g. Ranibizumab/Aflibercept) to dual Angiopoietin-2 and VEGF-A inhibition (Faricimab/Vabysmo) improves anatomical fluid clearance in up to 74% of recalcitrant cases.",
+    "citation": "Journal of Vitreoretinal Diseases (JVRD), Vol 8, 2023"
+  },
+  {
+    "id": "biomarker-oct-03",
+    "title": "OCT Biomarkers Predicting Visual Acuity Decline",
+    "category": "OCT Diagnostics",
+    "content": "Intraretinal fluid (IRF) and hyperreflective foci (HRF) on spectral-domain OCT are negative prognostic biomarkers for 3-year Visual Acuity (BCVA) retention. Presence of persistent IRF correlates with geographic atrophy development, whereas subretinal fluid (SRF) in modest quantities is well tolerated under T&E protocols without compromising visual outcomes.",
+    "citation": "Ophthalmology Retina Consensus Guidelines, 2023"
+  },
+  {
+    "id": "genomic-risk-04",
+    "title": "CFH Y402H and ARMS2 A69S Pharmacogenomics in AMD",
+    "category": "Pharmacogenomics",
+    "content": "Patients carrying high-risk homozygous risk alleles in CFH (Y402H) and ARMS2 (A69S) demonstrate a 3.4x higher rate of rapid vision loss and earlier onset of geographic atrophy. Genomic risk profiling combined with baseline BCVA provides superior predictive accuracy for 36-month visual progression compared to clinical demographics alone.",
+    "citation": "Ophthalmic Genetics & Genomics Journal, 2024"
+  },
+  {
+    "id": "brolucizumab-vabysmo-05",
+    "title": "Safety Guidelines for High-Molarity Anti-VEGF Agents",
+    "category": "Safety & Adverse Events",
+    "content": "High-affinity anti-VEGF agents like Brolucizumab and Faricimab allow extended 12-to-16 week dosing intervals. However, baseline screening for active intraocular inflammation (IOI) or retinal vasculitis is mandatory. In patients with history of autoimmune uveitis, Eylea (Aflibercept HD 8mg) is preferred over Brolucizumab to avoid occlusive vasculitis.",
+    "citation": "Retina Specialist Clinical Safety Briefing, 2024"
+  }
+]

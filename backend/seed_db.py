@@ -1,3 +1,7 @@
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 import json
 from datetime import datetime, timedelta
 from sqlalchemy import create_engine
@@ -13,12 +17,12 @@ def seed():
     Base.metadata.create_all(bind=ENGINE)
     
     current_count = db.query(PatientDB).count()
-    if current_count >= 10:
+    if current_count >= 200:
         print(f"✅ Database already has {current_count} patients. Skipping.")
         db.close()
         return
 
-    print(f"🌱 Seeding database: current count {current_count}, adding more to reached 10...")
+    print(f"🌱 Seeding database: current count {current_count}, adding more to reached 200...")
     
     # 1. Create Initial Demo Patients if DB is empty
     if current_count == 0:
@@ -96,7 +100,7 @@ def seed():
     import random
     import uuid
     
-    extra_needed = 10 - db.query(PatientDB).count()
+    extra_needed = 200 - db.query(PatientDB).count()
     if extra_needed > 0:
         print(f"🧬 Generating {extra_needed} more patients...")
         diagnosis_codes = ["H35.31", "H35.32", "E11.3", "H36.0", "H35.33"]

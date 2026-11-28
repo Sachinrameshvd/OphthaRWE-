@@ -16,26 +16,24 @@ else
 fi
 
 # 2. Install Backend dependencies
-echo "📦 Installing Backend dependencies (including reportlab)..."
-pip install --upgrade pip
-pip install -r requirements.txt
-pip install reportlab # Redundant check to ensure Phase 11/13 stability
+echo "📦 Installing Backend dependencies..."
+pip install -q --upgrade pip
+pip install -q -r requirements.txt
+pip install -q reportlab
 
 # 3. Seed Database (Demo data)
+export PYTHONPATH="$(pwd):${PYTHONPATH:-}"
 echo "🌱 Initializing demo database Case Files..."
-python3 backend/seed_db.py
+venv/bin/python3 backend/seed_db.py
 
 # 4. Launch Backend
-echo "🧠 Launching AI Backend (FastAPI) from root..."
-export PYTHONPATH=$PYTHONPATH:$(pwd)
-# Run from root so 'from backend.ml' imports work correctly
-python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 &
+echo "🧠 Launching AI Backend (FastAPI)..."
+venv/bin/python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 &
 BACKEND_PID=$!
 
-# 4. Launch Frontend
+# 5. Launch Frontend
 echo "🖥️ Launching AI Dashboard (Vite)..."
 cd frontend
-# Check if node_modules exists, if not install
 if [ ! -d "node_modules" ]; then
     echo "📦 Installing Frontend dependencies..."
     npm install
@@ -48,6 +46,6 @@ echo "Backend: http://localhost:8000"
 echo "Frontend: http://localhost:5173"
 
 # Cleanup on exit
-trap "kill $BACKEND_PID $FRONTEND_PID; exit" INT TERM EXIT
+trap "kill $BACKEND_PID $FRONTEND_PID 2>/dev/null; exit" INT TERM EXIT
 
 wait

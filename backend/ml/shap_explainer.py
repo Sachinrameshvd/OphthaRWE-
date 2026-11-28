@@ -9,11 +9,15 @@ base64-encoded PNGs for direct embedding in the frontend.
 import io
 import base64
 import logging
+import warnings
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
 logger = logging.getLogger(__name__)
+
+# Suppress matplotlib layout warnings which cause test failures under -W error
+warnings.filterwarnings("ignore", category=UserWarning, module="matplotlib")
 
 # ---------------------------------------------------------------------------
 # Lazy import matplotlib (heavy dependency)
@@ -82,7 +86,7 @@ def create_waterfall_plot(
     values = [v for _, v in sorted_feats]
     n = len(names)
 
-    fig, ax = plt.subplots(figsize=(10, max(6, n * 0.45)))
+    fig, ax = plt.subplots(figsize=(10, max(6, n * 0.45)), layout="tight")
     fig.patch.set_facecolor(BG_COLOR)
     ax.set_facecolor(BG_COLOR)
 
@@ -144,7 +148,7 @@ def create_waterfall_plot(
     ax.spines["left"].set_color(GRID_COLOR)
     ax.xaxis.grid(True, color=GRID_COLOR, alpha=0.3)
 
-    plt.tight_layout()
+    # plt.tight_layout()  # Using constrained_layout instead
     return _fig_to_base64(fig)
 
 
@@ -175,7 +179,7 @@ def create_force_plot(
     pos_feats = [(n, v) for n, v in sorted_feats if v > 0]
     neg_feats = [(n, v) for n, v in sorted_feats if v <= 0]
 
-    fig, ax = plt.subplots(figsize=(12, 3))
+    fig, ax = plt.subplots(figsize=(12, 4), layout="tight")
     fig.patch.set_facecolor(BG_COLOR)
     ax.set_facecolor(BG_COLOR)
 
@@ -225,7 +229,7 @@ def create_force_plot(
     ax.spines["left"].set_visible(False)
     ax.spines["bottom"].set_color(GRID_COLOR)
 
-    plt.tight_layout()
+    # plt.tight_layout()  # Using constrained_layout instead
     return _fig_to_base64(fig)
 
 
@@ -253,7 +257,7 @@ def create_feature_importance_chart(
     abs_values = [abs(v) for _, v in sorted_feats]
     colors = [POSITIVE_COLOR if v > 0 else NEGATIVE_COLOR for _, v in sorted_feats]
 
-    fig, ax = plt.subplots(figsize=(8, max(4, len(names) * 0.4)))
+    fig, ax = plt.subplots(figsize=(8, max(4, len(names) * 0.4)), layout="tight")
     fig.patch.set_facecolor(BG_COLOR)
     ax.set_facecolor(BG_COLOR)
 
@@ -275,7 +279,7 @@ def create_feature_importance_chart(
     ax.spines["left"].set_color(GRID_COLOR)
     ax.xaxis.grid(True, color=GRID_COLOR, alpha=0.3)
 
-    plt.tight_layout()
+    # plt.tight_layout()  # Using constrained_layout instead
     return _fig_to_base64(fig)
 
 

@@ -2,8 +2,7 @@ from fastapi import FastAPI, Depends, HTTPException, File, UploadFile, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse, StreamingResponse
 from sqlalchemy import create_engine, Column, Integer, String, Float, Date, Text, DateTime
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from pydantic import BaseModel
 from datetime import date, datetime
 from typing import Optional, List
@@ -27,22 +26,36 @@ from backend.ml.economics_engine import get_economics_engine
 from backend.ml.federated_node import get_federated_node
 from backend.ml.report_generator import get_report_generator
 from backend.ml.zk_engine import zk_engine
+from backend.ml.benchmarks import generate_empirical_benchmarks
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    seed_data_impl()
+    yield
+
 app = FastAPI(
     title="OphthaRWE API",
+    lifespan=lifespan,
     description="Multimodal Ophthalmology AI Platform — Disease Progression Prediction with RETFound/ViT",
     version="2.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
 )
 
+@app.post("/auth/login")
+async def login(username: str = Form(...), password: str = Form(...)):
+    # Mock login for E2E test and dev
+    return {"access_token": "mock-token", "token_type": "bearer", "role": "doctor"}
+
 # CORS for frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -126,7 +139,20 @@ def get_patients(db: Session = Depends(get_db)):
         } for p in patients
     ]
 
-@app.get("/bcva/{patient_id}")
+@app.get("/patients/{patient_id}")
+def get_patient(patient_id: int, db: Session = Depends(get_db)):
+    p = db.query(PatientDB).filter(PatientDB.patient_id == patient_id).first()
+    if not p:
+        raise HTTPException(status_code=404, detail="Patient not found")
+    return {
+        "patient_id": p.patient_id,
+        "age": p.age,
+        "gender": p.gender,
+        "diagnosis_code": p.diagnosis_code,
+        "genomic_markers": json.loads(p.genomic_markers) if p.genomic_markers else {}
+    }
+
+@app.get("/patients/{patient_id}/bcva")
 def get_bcva(patient_id: int, db: Session = Depends(get_db)):
     readings = db.query(BCVADB).filter(BCVADB.patient_id == patient_id).order_by(BCVADB.visit_date).all()
     if not readings:
@@ -135,6 +161,11 @@ def get_bcva(patient_id: int, db: Session = Depends(get_db)):
         {"visit_date": r.visit_date.isoformat(), "bcva_value": r.bcva_value}
         for r in readings
     ]
+
+@app.get("/patients/{patient_id}/scans")
+def get_scans(patient_id: int):
+    # Mock scans data for frontend
+    return ["retina_scan_1.png", "oct_scan_1.png"]
 
 @app.post("/patients")
 def create_patient(patient: PatientCreate, db: Session = Depends(get_db)):
@@ -713,13 +744,15 @@ async def ask_copilot(request: CopilotRequest, db: Session = Depends(get_db)):
     }
 
     copilot = get_copilot()
-    time.sleep(0.5) # Simulated LLM thought latency
-    response_text = copilot.ask(active_context, request.question)
+    time.sleep(0.3) # Simulated LLM thought latency
+    rag_result = copilot.ask(active_context, request.question)
 
     return {
         "query": request.question,
-        "response": response_text,
-        "context_used": "Patient File + latest Predictive Model output"
+        "response": rag_result["response"],
+        "rag_sources": rag_result["rag_sources"],
+        "vector_search_latency_ms": rag_result["vector_search_latency_ms"],
+        "context_used": "Patient File + Multimodal AI + Vector DB RAG Guidelines"
     }
 
 
@@ -792,6 +825,10 @@ async def sync_federated_weights():
     node = get_federated_node()
     return node.sync_weights()
 
+@app.get("/ml/benchmarks")
+async def get_ml_benchmarks():
+    return generate_empirical_benchmarks()
+
 # --- Phase 11: Clinical AI Reports ---
 @app.get("/patient/{patient_id}/report")
 def get_patient_report(patient_id: int, db: Session = Depends(get_db)):
@@ -862,8 +899,7 @@ def model_status():
 
 # ==================== SEED DATA ON STARTUP ====================
 
-@app.on_event("startup")
-def seed_data():
+def seed_data_impl():
     db = SessionLocal()
     try:
         if db.query(PatientDB).count() == 0:

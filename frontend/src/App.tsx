@@ -24,9 +24,9 @@ const ProtectedRoute = ({ children, allowedRoles }: { children: JSX.Element; all
 const AppLayout = ({ children }: { children: JSX.Element }) => (
   <div className="min-h-screen relative overflow-hidden bg-gray-950">
     {/* 🌌 Animated Background Orbs */}
-    <div className="bg-orb top-[-10%] left-[-10%] bg-teal-500/20"></div>
-    <div className="bg-orb bottom-[-20%] right-[-10%] bg-blue-600/10"></div>
-    <div className="bg-orb top-1/2 left-1/2 translate-x-[-50%] translate-y-[-50%] bg-purple-600/5"></div>
+    <div className="bg-orb bg-orb-1"></div>
+    <div className="bg-orb bg-orb-2"></div>
+    <div className="bg-orb bg-orb-3"></div>
 
     <Navbar />
     <div className="container mx-auto px-6 py-10 relative z-10">

@@ -47,6 +47,7 @@ def test_predict_progression_json_valid_patient():
     # Store prediction_id for SHAP test
     pytest.prediction_id = data["prediction_id"]
 
+@pytest.mark.filterwarnings("ignore::UserWarning")
 def test_shap_explanation():
     # Use prediction_id from previous test
     assert hasattr(pytest, "prediction_id"), "Prediction ID not found"

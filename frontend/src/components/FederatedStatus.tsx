@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ShieldCheck, RefreshCw, Lock, Cpu, Database, Network } from 'lucide-react';
 
 interface FedStatus {
   node_id: string;
@@ -44,52 +45,74 @@ const FederatedStatus: React.FC = () => {
   if (!status) return null;
 
   return (
-    <div className="bg-gray-900 rounded-3xl p-8 border border-gray-800 shadow-2xl relative overflow-hidden">
-      {/* Privacy Shield Background Icon */}
-      <div className="absolute -right-8 -bottom-8 text-white/5 text-9xl pointer-events-none">
-        🛡️
+    <div className="glass-card p-6 lg:p-8 border-l-4 border-l-cyan-500 relative overflow-hidden flex flex-col justify-between h-full min-h-[380px] shadow-xl">
+      {/* Background glow */}
+      <div className="absolute top-0 right-0 w-48 h-48 bg-cyan-500/10 blur-3xl rounded-full pointer-events-none"></div>
+
+      <div>
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-cyan-400" />
+            <h3 className="text-base font-black text-white tracking-tight">Federated Privacy Node</h3>
+          </div>
+          <span className="text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-400 px-3 py-1 rounded-full border border-cyan-500/20">
+            Node: {status.node_id}
+          </span>
+        </div>
+
+        <p className="text-xs text-slate-300 leading-relaxed mb-5">
+          Decentralized privacy-preserving neural aggregation. Local patient weights are computed on-premise without exposing PII.
+        </p>
+
+        <div className="grid grid-cols-2 gap-3 mb-5">
+          <div className="bg-slate-900/60 p-3.5 rounded-xl border border-white/5 hover:border-cyan-500/30 transition-all">
+            <div className="flex items-center gap-1.5 text-gray-400 text-[10px] uppercase font-black tracking-widest mb-1">
+              <Lock className="w-3 h-3 text-cyan-400" /> Protocol
+            </div>
+            <p className="text-white font-mono text-xs font-bold truncate">{status.privacy_protocol}</p>
+          </div>
+
+          <div className="bg-slate-900/60 p-3.5 rounded-xl border border-white/5 hover:border-cyan-500/30 transition-all">
+            <div className="flex items-center gap-1.5 text-gray-400 text-[10px] uppercase font-black tracking-widest mb-1">
+              <Network className="w-3 h-3 text-teal-400" /> Supra-Epoch
+            </div>
+            <p className="text-white font-mono text-base font-bold">#{status.global_sync_count}</p>
+          </div>
+
+          <div className="bg-slate-900/60 p-3.5 rounded-xl border border-white/5 hover:border-cyan-500/30 transition-all">
+            <div className="flex items-center gap-1.5 text-gray-400 text-[10px] uppercase font-black tracking-widest mb-1">
+              <Database className="w-3 h-3 text-blue-400" /> Local Samples
+            </div>
+            <p className="text-white font-mono text-base font-bold">{status.local_samples_processed} <span className="text-[10px] font-normal text-gray-400">pts</span></p>
+          </div>
+
+          <div className="bg-slate-900/60 p-3.5 rounded-xl border border-white/5 hover:border-cyan-500/30 transition-all">
+            <div className="flex items-center gap-1.5 text-gray-400 text-[10px] uppercase font-black tracking-widest mb-1">
+              <Cpu className="w-3 h-3 text-emerald-400" /> Security
+            </div>
+            <p className="text-emerald-400 font-bold text-xs truncate">✓ {status.encryption}</p>
+          </div>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-5 mb-8">
-        <div>
-          <h3 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-            <span className="text-blue-400">🛡️</span> Federated Privacy Node
-          </h3>
-          <p className="text-gray-400 mt-1">Hospital Instance: <span className="text-blue-300 font-mono">{status.node_id}</span></p>
-        </div>
+      <div className="space-y-3">
         <button
           onClick={runSync}
           disabled={syncing}
-          className={`w-full px-6 py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all ${syncing ? 'bg-blue-600/50 text-white cursor-wait animate-pulse' : 'bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-500/20'
-            }`}
+          className={`w-full py-3 px-4 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2 ${
+            syncing 
+              ? 'bg-cyan-600/40 text-white cursor-wait animate-pulse' 
+              : 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 shadow-cyan-500/20'
+          }`}
         >
-          {syncing ? 'Aggregating Weights...' : 'Sync Global Supra-Model'}
-          <span>🔄</span>
+          <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+          {syncing ? 'Aggregating Model Weights...' : 'Sync Global Supra-Model'}
         </button>
-      </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="bg-gray-800/40 p-4 rounded-2xl border border-gray-700/30">
-          <p className="text-gray-500 text-[10px] uppercase font-black tracking-widest mb-1">Privacy Protocol</p>
-          <p className="text-white font-mono text-xs">{status.privacy_protocol}</p>
+        <div className="flex items-center justify-center gap-2 text-[10px] text-gray-400 italic">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Zero-Knowledge Proof active. Zero PII transmitted.
         </div>
-        <div className="bg-gray-800/40 p-4 rounded-2xl border border-gray-700/30">
-          <p className="text-gray-500 text-[10px] uppercase font-black tracking-widest mb-1">Global Supra-Epoch</p>
-          <p className="text-white font-mono text-xl">{status.global_sync_count}</p>
-        </div>
-        <div className="bg-gray-800/40 p-4 rounded-2xl border border-gray-700/30">
-          <p className="text-gray-500 text-[10px] uppercase font-black tracking-widest mb-1">Local Data Processed</p>
-          <p className="text-white font-mono text-xl">{status.local_samples_processed} <span className="text-[10px] font-normal text-gray-500">samples</span></p>
-        </div>
-        <div className="bg-gray-800/40 p-4 rounded-2xl border border-gray-700/30">
-          <p className="text-gray-500 text-[10px] uppercase font-black tracking-widest mb-1">Node Security</p>
-          <p className="text-emerald-400 font-bold text-sm">✓ {status.encryption}</p>
-        </div>
-      </div>
-
-      <div className="mt-6 flex items-center gap-2 text-xs text-gray-500 italic">
-        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        Zero-Knowledge Proof active. No patient-identifiable data (PII) leaves this terminal.
       </div>
     </div>
   );

@@ -113,8 +113,8 @@ class RetFoundWrapper:
         ort = _import_onnxruntime()
         if ort and ONNX_PATH.exists():
             self._ort_session = ort.InferenceSession(
-                str(ONNX_PATH),
-                providers=["CUDAExecutionProvider", "CPUExecutionProvider"],
+                str(ONNX_PATH.resolve()),
+                providers=["CPUExecutionProvider"],
             )
             self._mode = "onnx"
             logger.info("RETFound loaded via ONNX Runtime (%s)", ONNX_PATH)

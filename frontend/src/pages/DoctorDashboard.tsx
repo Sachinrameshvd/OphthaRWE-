@@ -1,6 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BcvaTrendChart from '../components/Charts';
+import { motion } from 'framer-motion';
+import { Activity, Users, Shield, ArrowRight } from 'lucide-react';
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15,
+      delayChildren: 0.2
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { 
+    opacity: 1, 
+    y: 0,
+    transition: { type: "spring", stiffness: 100, damping: 15 }
+  }
+};
 
 interface Patient {
   patient_id: number;
@@ -48,7 +70,7 @@ const DoctorDashboard: React.FC = () => {
       return;
     }
     setLoading(true);
-    fetch(`http://localhost:8000/bcva/${selectedPatient}`)
+    fetch(`http://localhost:8000/patients/${selectedPatient}/bcva`)
       .then(res => res.json())
       .then(data => {
         setBcvaData(data);
@@ -81,7 +103,7 @@ const DoctorDashboard: React.FC = () => {
         setBcvaMessage('Success!');
         setVisitDate('');
         setBcvaValue('');
-        const refreshed = await fetch(`http://localhost:8000/bcva/${selectedPatient}`);
+        const refreshed = await fetch(`http://localhost:8000/patients/${selectedPatient}/bcva`);
         setBcvaData(await refreshed.json());
       }
     } catch (err) {
@@ -90,9 +112,14 @@ const DoctorDashboard: React.FC = () => {
   };
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-1000">
+    <motion.div 
+      className="space-y-10"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       {/* 🚀 Header Section */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-4">
+      <motion.div variants={itemVariants} className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-4">
         <div>
           <h2 className="text-sm font-black text-teal-500 uppercase tracking-[0.3em] mb-2">Systems Operational</h2>
           <h1 className="text-6xl font-black text-white tracking-tighter">
@@ -109,14 +136,14 @@ const DoctorDashboard: React.FC = () => {
             <span className="text-2xl font-black text-teal-400">{onAntiVEGF}</span>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* 🧬 Sidebar: Patient Selection & Details */}
-        <div className="lg:col-span-4 space-y-8">
+        <motion.div variants={itemVariants} className="lg:col-span-4 space-y-8">
           <div className="glass-card p-8 border-l-4 border-l-teal-500">
-            <h3 className="text-xl font-black text-white mb-6 flex items-center gap-2">
-              <svg className="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+              <h3 className="text-xl font-black text-white mb-6 flex items-center gap-2">
+              <Users className="w-5 h-5 text-teal-500" />
               Select Bio-Profile
             </h3>
             <select
@@ -175,10 +202,10 @@ const DoctorDashboard: React.FC = () => {
                 </button>
              </form>
           </div>
-        </div>
+        </motion.div>
 
         {/* 📊 Main Visualization Area */}
-        <div className="lg:col-span-8 flex flex-col gap-8">
+        <motion.div variants={itemVariants} className="lg:col-span-8 flex flex-col gap-8">
           <div className="glass-card p-10 flex-1 min-h-[400px]">
             <div className="flex justify-between items-center mb-10">
               <h3 className="text-2xl font-black text-white tracking-tight flex items-center gap-3">
@@ -198,43 +225,48 @@ const DoctorDashboard: React.FC = () => {
                 <BcvaTrendChart data={bcvaData} />
               ) : (
                 <div className="flex flex-col items-center justify-center h-full text-gray-600 gap-4">
-                   <svg className="w-16 h-16 opacity-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-                   <p className="text-sm font-bold uppercase tracking-widest opacity-30">Awaiting Biomarker Input</p>
+                   <Activity className="w-16 h-16 opacity-20 text-teal-500 mb-2" />
+                   <p className="text-sm font-bold uppercase tracking-widest opacity-40">Awaiting Biomarker Input</p>
                 </div>
               )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <button 
+            <motion.button 
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
               onClick={handlePredict}
               disabled={!selectedPatient}
-              className="glass-card p-8 text-left hover:border-teal-500/50 group"
+              className="glass-card p-8 text-left hover:border-teal-500/50 group relative overflow-hidden"
             >
               <h4 className="text-white font-black mb-1 group-hover:text-teal-400 transition-colors">Digital Twin Simulation</h4>
               <p className="text-gray-500 text-xs mb-4">Run 24-month visual forecasting</p>
               <div className="flex justify-between items-center text-teal-500">
                 <span className="text-[10px] font-black uppercase tracking-widest">Ready to deploy</span>
-                <svg className="w-5 h-5 group-hover:translate-x-2 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform" />
               </div>
-            </button>
+            </motion.button>
 
-            <button 
+            <motion.button 
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               onClick={handlePredict}
               disabled={!selectedPatient}
-              className="glass-card p-8 text-left bg-gradient-to-br from-teal-600 to-blue-700 border-none shadow-[0_10px_30px_rgba(16,185,129,0.3)] group hover:scale-[1.02] active:scale-95 transition-all"
+              className="glass-card p-8 text-left bg-gradient-to-br from-teal-600 to-cyan-700 border-none shadow-[0_10px_30px_rgba(16,185,129,0.3)] group relative overflow-hidden"
             >
               <h4 className="text-white font-black mb-1">Deep Inference Analysis</h4>
               <p className="text-white/60 text-xs mb-4">RETFound ViT + LLM Reasoning Engine</p>
               <div className="flex justify-between items-center text-white">
                 <span className="text-[10px] font-black uppercase tracking-widest">Execute AI Core</span>
-                <svg className="w-5 h-5 group-hover:rotate-45 transition-all" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1a1 1 0 112 0v1a1 1 0 11-2 0zM13.536 14.95a1 1 0 011.414-1.414l.707.707a1 1 0 01-1.414 1.414l-.707-.707zM6.464 14.95l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 1.414z" /></svg>
+                <Shield className="w-5 h-5 group-hover:rotate-12 transition-transform" />
               </div>
-            </button>
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+            </motion.button>
           </div>
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
